@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+.env
+.env.*
+!.env.example
+
+# Notas locais (sprint, backlog). README permanece versionado.
+*.md
+!README.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
