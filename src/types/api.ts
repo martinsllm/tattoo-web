@@ -3,6 +3,11 @@ export type ApiSuccess<T> = {
   message: string
 }
 
+export type ApiErrorBody = {
+  message: string
+  errors?: Record<string, string[]>
+}
+
 export type PaginationLink = {
   url: string | null
   label: string

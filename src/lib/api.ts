@@ -1,5 +1,33 @@
+import type { ApiErrorBody } from '../types/api'
+
 const API_URL = import.meta.env.VITE_API_URL
 const TOKEN_KEY = 'tattoo.token'
+
+export class ApiError extends Error {
+  status: number
+  errors: Record<string, string[]>
+
+  constructor(status: number, message: string, errors: Record<string, string[]> = {}) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.errors = errors
+  }
+}
+
+async function parseError(response: Response): Promise<ApiError> {
+  try {
+    const body = (await response.json()) as Partial<ApiErrorBody>
+    const message =
+      typeof body.message === 'string' && body.message.length > 0
+        ? body.message
+        : `HTTP ${response.status}`
+
+    return new ApiError(response.status, message, body.errors ?? {})
+  } catch {
+    return new ApiError(response.status, `HTTP ${response.status}`)
+  }
+}
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY)
@@ -44,7 +72,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   })
 
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`)
+    throw await parseError(response)
   }
 
   if (response.status === 204) {
